@@ -1,6 +1,7 @@
 ﻿
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace StudentCrudApp.Models
 {
@@ -28,6 +29,7 @@ namespace StudentCrudApp.Models
         [StringLength(45, ErrorMessage = "El campo estado no debe tener mas de 45 caracteres")]
         public string? state { get; set; }
 
+        [JsonIgnore]
         public virtual Student? Student { get; set; }
     }
 }

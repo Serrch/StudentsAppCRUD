@@ -1,7 +1,8 @@
-﻿using System;
+﻿using StudentCrudApp.Models.Enums;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using StudentCrudApp.Models.Enums;
+using System.Text.Json.Serialization;
 
 namespace StudentCrudApp.Models
 {
@@ -32,6 +33,7 @@ namespace StudentCrudApp.Models
         [DataType(DataType.DateTime)]
         public DateTime updated_on { get; set; } = DateTime.Now;
 
+        [JsonIgnore]
         public virtual Student Student { get; set; } = null!;
     }
 }

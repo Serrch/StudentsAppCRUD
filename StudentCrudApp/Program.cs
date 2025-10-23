@@ -25,6 +25,7 @@ namespace StudentCrudApp
             builder.Services.AddAutoMapper(typeof(Program));
 
             builder.Services.AddScoped<IStudentService, StudentService>();
+            builder.Services.AddScoped<IEmailService,  EmailService>();
 
             var app = builder.Build();
 

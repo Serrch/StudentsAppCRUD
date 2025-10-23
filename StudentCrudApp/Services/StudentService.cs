@@ -66,7 +66,10 @@ namespace StudentCrudApp.Services
             if (student == null) return false;
 
             _context.Students.Remove(student);
-            return await _context.SaveChangesAsync() > 0;
+
+            int filasAfectadas = await _context.SaveChangesAsync();
+
+            return filasAfectadas > 0;
         }
 
         public async Task<bool> ExistsByIdAsync(int id)
