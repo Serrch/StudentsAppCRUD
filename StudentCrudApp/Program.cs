@@ -2,9 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using StudentCrudApp.Data;
-using StudentCrudApp.Interfaces;
 using StudentCrudApp.Interfaces.IServices;
-using StudentCrudApp.Models;
 using StudentCrudApp.Services;
 using System.Text.Json.Serialization;
 
@@ -39,9 +37,7 @@ namespace StudentCrudApp
             builder.Services.AddScoped<IStudentService, StudentService>();
             builder.Services.AddScoped<IEmailService,  EmailService>();
             builder.Services.AddScoped<IPhoneService, PhoneService>();
-
-            
-                
+            builder.Services.AddScoped<IAddressService, AddressService>();
 
             var app = builder.Build();
 
