@@ -23,6 +23,7 @@ namespace StudentCrudApp.Models
 
         [Required(ErrorMessage = "El campo codigo postal es obligatorio")]
         [StringLength(45, ErrorMessage = "El campo codigo postal no debe tener mas de 45 caracteres")]
+        [RegularExpression(@"^\d{5,45}$", ErrorMessage = "El teléfono debe contener solo números y tener entre 10 y 30 dígitos")]
         public string? zip_postcode { get; set; }
 
         [Required(ErrorMessage = "El campo estado es obligatorio")]

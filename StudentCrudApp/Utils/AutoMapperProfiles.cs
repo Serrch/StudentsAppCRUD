@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using StudentCrudApp.DTOs.Address;
 using StudentCrudApp.DTOs.Email;
 using StudentCrudApp.DTOs.Phone;
 using StudentCrudApp.DTOs.Student;
@@ -17,6 +18,8 @@ namespace StudentCrudApp.Utils
             CreateMap<CreatePhoneDTO, Phone>();
             CreateMap<UpdatePhoneDTO, Phone>();
 
+            CreateMap<CreateAddressDTO,  Address>();
+            CreateMap<UpdateAddressDTO, Address>(); 
         }
 
     }
