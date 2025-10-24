@@ -14,6 +14,8 @@ namespace StudentCrudApp.Data
         public DbSet<Email> Emails { get; set; }
         public DbSet<Phone> Phones { get; set; }
         public DbSet<Address> Addresses { get; set; }
+        public DbSet<User> Users { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

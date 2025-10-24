@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using StudentCrudApp.Data;
 
-
 #nullable disable
 
 namespace StudentCrudApp.Migrations
@@ -168,6 +167,34 @@ namespace StudentCrudApp.Migrations
                     b.HasKey("student_id");
 
                     b.ToTable("Students");
+                });
+
+            modelBuilder.Entity("StudentCrudApp.Models.User", b =>
+                {
+                    b.Property<int>("user_id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("user_id"));
+
+                    b.Property<DateTime>("created_on")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("email")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("password")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("updated_on")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("user_id");
+
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("StudentCrudApp.Models.Address", b =>

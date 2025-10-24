@@ -3,6 +3,7 @@ using StudentCrudApp.DTOs.Address;
 using StudentCrudApp.DTOs.Email;
 using StudentCrudApp.DTOs.Phone;
 using StudentCrudApp.DTOs.Student;
+using StudentCrudApp.DTOs.User;
 using StudentCrudApp.Models;
 namespace StudentCrudApp.Utils
 {
@@ -19,7 +20,14 @@ namespace StudentCrudApp.Utils
             CreateMap<UpdatePhoneDTO, Phone>();
 
             CreateMap<CreateAddressDTO,  Address>();
-            CreateMap<UpdateAddressDTO, Address>(); 
+            CreateMap<UpdateAddressDTO, Address>();
+
+            CreateMap<LoginUserDTO, User>();
+            CreateMap<RegisterUserDTO, User>()
+            .ForMember(dest => dest.password, opt => opt.MapFrom(src => src.password));
+
+
+
         }
 
     }

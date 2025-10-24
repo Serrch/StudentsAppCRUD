@@ -19,4 +19,10 @@
         Work,
         School
     }
+
+    public enum RolType
+    {
+        Admin,
+        Guest,
+    }
 }
