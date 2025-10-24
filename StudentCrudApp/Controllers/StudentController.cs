@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using StudentCrudApp.DTOs.Student;
 using StudentCrudApp.Interfaces.IServices;
 using StudentCrudApp.Models;
@@ -8,6 +9,7 @@ namespace StudentCrudApp.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class StudentController : ControllerBase
     {
         private readonly IStudentService _studentService;

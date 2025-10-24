@@ -1,9 +1,12 @@
 
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using StudentCrudApp.Data;
 using StudentCrudApp.Interfaces.IServices;
 using StudentCrudApp.Services;
+using System.Text;
 using System.Text.Json.Serialization;
 
 namespace StudentCrudApp
@@ -24,9 +27,50 @@ namespace StudentCrudApp
             {
                 options.SwaggerDoc("v1", new OpenApiInfo { Title = "Student API", Version = "v1" });
 
+                options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    Description = "Jwt Authorization",
+                    Name = "Authorization",
+                    In = ParameterLocation.Header,
+                    Type = SecuritySchemeType.ApiKey,
+                    Scheme = "Bearer",
+                });
+
+                options.AddSecurityRequirement(new OpenApiSecurityRequirement
+                {
+                    {
+                        new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference
+                            {
+                                Type = ReferenceType.SecurityScheme,
+                                Id = "Bearer"
+                            }
+                        },
+                        new string[] {}
+                    }
+                });
+
                 options.UseInlineDefinitionsForEnums();
             });
 
+
+
+            builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
+                {
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = true,
+                        ValidateAudience = true,
+                        ValidateLifetime = true,
+                        ValidateIssuerSigningKey = true,
+                        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+                        ValidAudience = builder.Configuration["Jwt:Audience"],
+                        IssuerSigningKey = new SymmetricSecurityKey(
+                        Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"])),
+                        ClockSkew = TimeSpan.FromMinutes(2)
+                    };
+                });
 
 
             builder.Services.AddDbContext<AppDbContext>(options =>
@@ -34,6 +78,7 @@ namespace StudentCrudApp
 
             builder.Services.AddAutoMapper(typeof(Program));
 
+            builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<IStudentService, StudentService>();
             builder.Services.AddScoped<IEmailService,  EmailService>();
             builder.Services.AddScoped<IPhoneService, PhoneService>();
@@ -48,9 +93,8 @@ namespace StudentCrudApp
             }
 
             app.UseHttpsRedirection();
-
+            app.UseAuthentication();
             app.UseAuthorization();
-
 
             app.MapControllers();
 

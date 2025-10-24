@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using StudentCrudApp.DTOs.Address;
 using StudentCrudApp.Interfaces.IServices;
 using StudentCrudApp.Models;
@@ -9,6 +10,7 @@ namespace StudentCrudApp.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class AddressController : ControllerBase
     {
         private readonly IAddressService _addressService;
