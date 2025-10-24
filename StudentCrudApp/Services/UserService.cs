@@ -38,6 +38,9 @@ namespace StudentCrudApp.Services
 
         public async Task<bool> AddAsync(RegisterUserDTO registerUser)
         {
+            bool existEmail = await _context.Users.AnyAsync(u => u.email == registerUser.email);
+            if (existEmail) return false;
+
             bool equalPassword = EqualPasswords(registerUser.password, registerUser.confirm_password);
             if (!equalPassword) return false;
 
@@ -55,11 +58,15 @@ namespace StudentCrudApp.Services
             var user = await _context.Users.FindAsync(id);
             if (user == null) return false;
 
+            bool existEmail = await _context.Users.AnyAsync(u => u.email == updateUser.email && u.user_id != id);
+            if (existEmail) return false;
+
             bool equalPassword = EqualPasswords(updateUser.password, updateUser.confirm_password);
             if (!equalPassword) return false;
 
             _mapper.Map(updateUser, user);
 
+            user.password = HashPassword(user);
             user.updated_on = DateTime.Now;
 
             int filasAfectadas = await _context.SaveChangesAsync();
@@ -88,6 +95,18 @@ namespace StudentCrudApp.Services
             if (result == PasswordVerificationResult.Failed)
                 return null;
 
+            var token = CreateToken(user);
+
+            return token;
+        }
+
+        public async Task<bool> ExistsByIdAsync(int id)
+        {
+            return await _context.Users.AnyAsync(u => u.user_id == id);
+        }
+
+        public string CreateToken(User user)
+        {
             var jwt = _configuration.GetSection("Jwt").Get<Jwt>();
 
             var claims = new[]
@@ -111,11 +130,6 @@ namespace StudentCrudApp.Services
             );
 
             return new JwtSecurityTokenHandler().WriteToken(token);
-        }
-
-        public async Task<bool> ExistsByIdAsync(int id)
-        {
-            return await _context.Users.AnyAsync(u => u.user_id == id);
         }
 
         public bool EqualPasswords(string pass1, string pass2)
