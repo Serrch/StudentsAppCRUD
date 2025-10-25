@@ -12,6 +12,8 @@ namespace StudentCrudApp.Interfaces.IServices
 
         Task<string?> Login(LoginUserDTO entity);
 
+        Task<bool> ExistsUserByEmail(LoginUserDTO loginUser);
+
         string CreateToken(User user);
 
         bool EqualPasswords(string pass1, string pass2);

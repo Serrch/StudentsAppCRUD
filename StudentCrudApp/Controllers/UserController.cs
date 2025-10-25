@@ -22,6 +22,9 @@ namespace StudentCrudApp.Controllers
         {
             try
             {
+                bool ExistByEmail = await _userService.ExistsUserByEmail(loginUser);
+                if (!ExistByEmail) return BadRequest(RespuestaFactory.Fail($"El usuario con el email: {loginUser.email} no existe", 400));
+
                 string token = await _userService.Login(loginUser);
 
                 if (token == null) return BadRequest(RespuestaFactory.Fail("Ocurrio un error al iniciar sesion", 400));
