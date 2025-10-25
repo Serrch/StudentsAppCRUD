@@ -132,6 +132,13 @@ namespace StudentCrudApp.Services
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
 
+        public async Task<bool> ExistsUserByEmail(LoginUserDTO loginUser)
+        {
+            bool existByEmail = await _context.Users.AnyAsync(u => u.email == loginUser.email);
+            if (!existByEmail) return false;
+            return true;
+        }
+
         public bool EqualPasswords(string pass1, string pass2)
         {
             return pass1 == pass2;
