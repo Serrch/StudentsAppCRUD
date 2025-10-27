@@ -29,13 +29,30 @@ namespace StudentCrudApp.Controllers
 
                 if (token == null) return BadRequest(RespuestaFactory.Fail("Ocurrio un error al iniciar sesion", 400));
 
-                return Ok(RespuestaFactory.Ok("Sesion iniciada correctamente", $"Bearer {token}"));
+                var cookieOptions = new CookieOptions
+                {
+                    HttpOnly = true,       
+                    Secure = true,         
+                    SameSite = SameSiteMode.None,  
+                };
+
+                Response.Cookies.Append("jwt", token, cookieOptions);
+
+                return Ok(RespuestaFactory.Ok("Sesión iniciada correctamente"));
             }
             catch (Exception ex)
             {
                 return BadRequest(RespuestaFactory.Fail($"Ocurrio una excepcion al intentar hacer login: {ex.Message}", 500));
             }
         }
+
+        [HttpPost("logout")]
+        public IActionResult Logout()
+        {
+            Response.Cookies.Delete("jwt");
+            return Ok(RespuestaFactory.Ok("Sesión cerrada correctamente"));
+        }
+
 
         [HttpGet]
         [Authorize]

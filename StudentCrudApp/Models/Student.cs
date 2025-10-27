@@ -13,7 +13,6 @@ namespace StudentCrudApp.Models
         [StringLength(45, ErrorMessage = "El campo apellido no puede tener mas de 45 caracteres")]
         public string last_name { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "El segundo nombre es obligatorio.")]
         [StringLength(45, ErrorMessage = "El campo segundo nombre no puede tener mas de 45 caracteres")]
         public string? middle_name { get; set; }
 

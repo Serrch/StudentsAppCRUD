@@ -157,7 +157,6 @@ namespace StudentCrudApp.Migrations
                         .HasColumnType("nvarchar(45)");
 
                     b.Property<string>("middle_name")
-                        .IsRequired()
                         .HasMaxLength(45)
                         .HasColumnType("nvarchar(45)");
 

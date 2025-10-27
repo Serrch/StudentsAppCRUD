@@ -42,8 +42,8 @@ namespace StudentCrudApp.Services
 
         public async Task<bool> UpdateAsync(int id, UpdateAddressDTO updateAddress)
         {
-            bool existPhoneId = await ExistsByIdAsync(id);
-            if (!existPhoneId) return false;
+            bool existAddressId = await ExistsByIdAsync(id);
+            if (!existAddressId) return false;
 
             var address = await _context.Addresses.FindAsync(id);
 
