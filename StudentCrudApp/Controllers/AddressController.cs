@@ -73,7 +73,7 @@ namespace StudentCrudApp.Controllers
             }
         }
 
-        [HttpPatch("{id}")]
+        [HttpPut("{id}")]
         public async Task<IActionResult> UpdateAdressAsync(int id, [FromBody] UpdateAddressDTO updateAddress)
         {
             try
