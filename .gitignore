@@ -1,4 +1,3 @@
-
 # Build directories
 bin/
 obj/
@@ -22,8 +21,7 @@ project.fragment.lock.json
 artifacts/
 
 # ASP.NET Core files
-appsettings.Development.json
-appsettings.*.local.json
+appsettings*.json
 secrets.json
 
 # Logs
