@@ -49,8 +49,23 @@ namespace StudentCrudApp.Controllers
         [HttpPost("logout")]
         public IActionResult Logout()
         {
-            Response.Cookies.Delete("jwt");
-            return Ok(RespuestaFactory.Ok("Sesión cerrada correctamente"));
+            try
+            {
+                var cookieOptions = new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = true,
+                    SameSite = SameSiteMode.None
+                };
+
+                Response.Cookies.Delete("jwt", cookieOptions);
+
+                return Ok(RespuestaFactory.Ok("Sesión cerrada correctamente"));
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(RespuestaFactory.Fail($"Ocurrio un error al intentar cerrar la sesion: {ex.Message}", 500));
+            }
         }
 
 
