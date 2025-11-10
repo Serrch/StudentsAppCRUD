@@ -201,7 +201,7 @@ namespace StudentCrudApp.Migrations
                     b.HasOne("StudentCrudApp.Models.Student", "Student")
                         .WithMany("Addresses")
                         .HasForeignKey("student_id")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Student");
                 });
