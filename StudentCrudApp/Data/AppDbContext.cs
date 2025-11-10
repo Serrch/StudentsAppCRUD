@@ -49,7 +49,7 @@ namespace StudentCrudApp.Data
                 .HasOne(a => a.Student)
                 .WithMany(s => s.Addresses)
                 .HasForeignKey(a => a.student_id)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }
