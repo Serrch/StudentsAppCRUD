@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using StudentCrudApp.Common;
 using StudentCrudApp.Data;
 using StudentCrudApp.Interfaces.IServices;
 using StudentCrudApp.Services;
@@ -118,6 +119,7 @@ namespace StudentCrudApp
 
             app.UseAuthentication();
             app.UseAuthorization();
+            app.UseExceptionMiddleware();
 
             app.MapControllers();
 

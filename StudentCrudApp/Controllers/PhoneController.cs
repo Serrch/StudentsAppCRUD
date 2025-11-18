@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 using StudentCrudApp.DTOs.Phone;
 using StudentCrudApp.Interfaces.IServices;
 using StudentCrudApp.Models;
-using StudentCrudApp.Utils;
 
 namespace StudentCrudApp.Controllers
 {
@@ -22,95 +21,51 @@ namespace StudentCrudApp.Controllers
         [HttpGet]
         public async Task<IActionResult> GetPhonesAsync()
         {
-            try
-            {
-                List<Phone> listaPhones = await _phoneService.GetAllAsync();
+            Respuesta<List<Phone>> response = await _phoneService.GetAllAsync();
 
-                if (listaPhones.Count == 0) return NotFound(RespuestaFactory.Fail("Error al obtener la lista de telefonos", 404));
+            if (response.Status != 200) return NotFound(response);
 
-                return Ok(RespuestaFactory.Ok("Telefonos consultados exitosamente", listaPhones));
-            }
-            catch (Exception ex) 
-            {
-                return BadRequest(RespuestaFactory.Fail($"Ocurrio una excepcion al intentar consultar los telefonos: {ex.Message}", 500));
-            }
+            return Ok(response);
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetPhoneByIdAsync(int id)
         {
-            try
-            {
-                Phone phone = await _phoneService.GetByIdAsync(id);
+            Respuesta<Phone> response = await _phoneService.GetByIdAsync(id);
 
-                if (phone == null) return NotFound(RespuestaFactory.Fail($"No se encontro el telefono con la ID: {id}", 404));
+            if (response.Contenido != null) return NotFound(response);
 
-                return Ok(RespuestaFactory.Ok("Telefono encontrado", phone));
-            }
-            catch(Exception ex)
-            {
-                return BadRequest(RespuestaFactory.Fail($"Ocurrio una excepcion al intentar consultar el telefono: {ex.Message}", 500));
-            }
+            return Ok(response);
         }
 
         [HttpPost]
         public async Task<IActionResult> CreatePhoneAsync([FromBody] CreatePhoneDTO createPhone)
         {
-            try
-            {
-                bool existsStudentId = await _phoneService.ExistsStudentIdAsync(createPhone.student_id);
-                if (!existsStudentId) return NotFound(RespuestaFactory.Fail($"La ID: {createPhone.student_id} no corresponde a algun estudiante", 404));
+            Respuesta<Phone> response = await _phoneService.AddAsync(createPhone);
 
-                bool success = await _phoneService.AddAsync(createPhone);
+            if (response.Status != 200) return BadRequest(response);
 
-                if (!success) return BadRequest(RespuestaFactory.Fail("Ocurrio un error al intentar crear el telefono", 400));
-
-                return Ok(RespuestaFactory.Ok("Telefono creado exitosamente", createPhone));
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(RespuestaFactory.Fail($"Ocurrio una excepcion al intentar crear el telefono: {ex.Message}", 500));
-            }
+            return Ok(response);
         }
 
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdatePhoneAsync(int id, [FromBody] UpdatePhoneDTO updatePhone)
         {
-            try
-            {
-                bool existById = await _phoneService.ExistsByIdAsync(id);
-                if (!existById) return NotFound(RespuestaFactory.Fail($"La ID: {id} no corresponde a algun registro", 404));
+            Respuesta<Phone> response = await _phoneService.UpdateAsync(id, updatePhone);
 
-                bool success = await _phoneService.UpdateAsync(id, updatePhone);
+            if (response.Status != 200) return BadRequest(response);
 
-                if (!success) return BadRequest(RespuestaFactory.Fail("Ocurrio un error al intentar actualizar el telefono", 400));
-
-                return Ok(RespuestaFactory.Ok("Telefono actualizado exitosamente", updatePhone));
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(RespuestaFactory.Fail($"Ocurrio una excepcion al intentar actualizar el telefono: {ex.Message}", 500));
-            }
+            return Ok(response);
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeletePhoneAsync(int id)
         {
-            try
-            {
-                bool existById = await _phoneService.ExistsByIdAsync(id);
-                if (!existById) return NotFound(RespuestaFactory.Fail($"La ID: {id} no corresponde a algun registro", 404));
+            Respuesta<bool> response = await _phoneService.DeleteByIdAsync(id);
 
-                bool success = await _phoneService.DeleteAsync(id);
+            if (response.Status != 200) return BadRequest(response);
 
-                if (!success) return BadRequest(RespuestaFactory.Fail($"Ocurrio un error al intentar borrar el telefono", 400));
-
-                return Ok(RespuestaFactory.Ok("Telefono borrado exitosamente"));
-            }
-            catch(Exception ex)
-            {
-                return BadRequest(RespuestaFactory.Fail($"Ocurrio una excepcion al intentar borrar el telefono: {ex.Message}", 500));
-            }
+            return Ok(response);
         }
     }
 }

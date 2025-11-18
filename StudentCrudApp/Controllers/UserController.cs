@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using StudentCrudApp.DTOs.User;
 using StudentCrudApp.Interfaces.IServices;
 using StudentCrudApp.Models;
+using StudentCrudApp.Services;
 using StudentCrudApp.Utils;
 
 namespace StudentCrudApp.Controllers
@@ -73,17 +74,11 @@ namespace StudentCrudApp.Controllers
         [Authorize]
         public async Task<IActionResult> GetUsersAsync()
         {
-            try
-            {
-                List<User> listUsers = await _userService.GetAllAsync();
+            Respuesta<List<User>> response = await _userService.GetAllAsync();
 
-                if (listUsers.Count == 0) return NotFound(RespuestaFactory.Fail("Error al obtener la lista de Usuarios", 404));
+            if (response.Status != 200) return NotFound(response);
 
-                return Ok(RespuestaFactory.Ok("Usuarios consultados exitosamente", listUsers));
-            }catch(Exception ex)
-            {
-                return BadRequest(RespuestaFactory.Fail($"Ocurrio una excepcion al intentar consultar a los usuarios: {ex.Message}", 500));
-            }
+            return Ok(RespuestaFactory.Ok("Usuarios consultados exitosamente", response));
         }
 
 
@@ -91,16 +86,11 @@ namespace StudentCrudApp.Controllers
         [Authorize]
         public async Task<IActionResult> GetUserByIdAsync(int id)
         {
-            try
-            {
-                User user = await _userService.GetByIdAsync(id);
+            Respuesta<User> response = await _userService.GetByIdAsync(id);
 
-                if (user == null) return NotFound(RespuestaFactory.Fail($"No se encontro al usuario con la ID: {id}", 404));
-                return Ok(RespuestaFactory.Ok("Usuario encontrado", user));
-            }catch(Exception ex)
-            {
-                return BadRequest(RespuestaFactory.Fail($"Ocurrio una excepcion al intentar consultar al usuario: {ex.Message}", 500));
-            }
+            if (response.Contenido == null) return NotFound(response);
+
+            return Ok(response);
         }
 
 
@@ -151,19 +141,11 @@ namespace StudentCrudApp.Controllers
         [Authorize]
         public async Task<IActionResult> DeleteUserAsync(int id)
         {
-            try
-            {
-                bool existById = await _userService.ExistsByIdAsync(id);
-                if (!existById) return NotFound(RespuestaFactory.Fail($"La ID: {id} no corresponde a algun registro", 404));
+            Respuesta<bool> response = await _userService.DeleteByIdAsync(id);
 
-                bool success = await _userService.DeleteAsync(id);
-                if (!success) return BadRequest(RespuestaFactory.Fail($"Ocurrio un error al intentar borrar al usuario", 400));
+            if (response.Status != 200) return BadRequest(response);
 
-                return Ok(RespuestaFactory.Ok("Usuario borrado exitosamente"));
-            }
-            catch (Exception ex) {
-                return BadRequest(RespuestaFactory.Fail($"Ocurrio una excepcion al intentar borrar al usuario: {ex.Message}", 500));
-            }
+            return Ok(response);
         }
 
 

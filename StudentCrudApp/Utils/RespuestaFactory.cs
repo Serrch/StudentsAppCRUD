@@ -35,5 +35,25 @@ namespace StudentCrudApp.Utils
             Status = status,
             Contenido = null
         };
+
+        public static Respuesta<T> FailAction<T>(string action, string fieldName, int status) => new()
+        {
+            Titulo = "Error",
+            Mensaje = $"Error al {action} en {fieldName}",
+            Status = status,
+            Contenido = default
+        };
+
+        public static Respuesta<object> FailAction(string action, string fieldName, int status) => new()
+        {
+            Titulo = "Error",
+            Mensaje = $"Error al {action} en {fieldName}",
+            Status = status,
+            Contenido = null
+        };
+
+
     }
+    public class VoidResult { }
+
 }

@@ -5,8 +5,8 @@ namespace StudentCrudApp.Interfaces.IServices
 {
     public interface IEmailService : IRepository<Email>
     {
-        Task<bool> AddAsync(CreateEmailDTO entity);
-        Task<bool> UpdateAsync(int id, UpdateEmailDTO entity);
+        Task<Respuesta<Email>> AddAsync(CreateEmailDTO entity);
+        Task<Respuesta<Email>> UpdateAsync(int id, UpdateEmailDTO entity);
         Task<bool> ExistsStudentIdAsync(int id);
     }
 }
