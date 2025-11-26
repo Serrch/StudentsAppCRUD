@@ -6,6 +6,7 @@ using StudentCrudApp.Data;
 using StudentCrudApp.DTOs.User;
 using StudentCrudApp.Interfaces.IServices;
 using StudentCrudApp.Models;
+using StudentCrudApp.Utils;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -26,14 +27,22 @@ namespace StudentCrudApp.Services
             _mapper = mapper;
         }
 
-        public async Task<List<User>> GetAllAsync()
+        public async Task<Respuesta<List<User>>> GetAllAsync()
         {
-            return await _context.Users.ToListAsync();
+            List<User> userList = await _context.Users.ToListAsync();
+
+            if (userList.Count == 0) return RespuestaFactory.Fail<List<User>>("Lista de usuarios vacia", 404);
+
+            return RespuestaFactory.Ok("Usuarios consultados con exito", userList);
         }
 
-        public async Task<User?> GetByIdAsync(int id)
+        public async Task<Respuesta<User>> GetByIdAsync(int id)
         {
-            return await _context.Users.FirstOrDefaultAsync(u => u.user_id == id);
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.user_id == id);
+
+            if (user == null) return RespuestaFactory.Fail<User>($"No se encontro al usuario con la ID: {id}", 404);
+
+            return RespuestaFactory.Ok("Usuario consultado con exito", user);
         }
 
         public async Task<bool> AddAsync(RegisterUserDTO registerUser)
@@ -74,16 +83,18 @@ namespace StudentCrudApp.Services
             return filasAfectadas > 0;
         }
 
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<Respuesta<bool>> DeleteByIdAsync(int id)
         {
-            var user = await GetByIdAsync(id);
-            if (user == null) return false;
+            var user = await _context.Users.FindAsync(id);
+            if (user == null) return RespuestaFactory.FailIdNotFound<bool>(id,"usuario");
 
             _context.Users.Remove(user);
 
             int filasAfectadas = await _context.SaveChangesAsync();
 
-            return filasAfectadas > 0;
+            if (filasAfectadas == 0) return RespuestaFactory.FailAction<bool>("borrar","usuario");
+
+            return RespuestaFactory.Ok("Usuario borrado con exito", true);
         }
 
         public async Task<string?> Login(LoginUserDTO loginUser)

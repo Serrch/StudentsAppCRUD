@@ -4,6 +4,7 @@ using StudentCrudApp.Data;
 using StudentCrudApp.DTOs.Address;
 using StudentCrudApp.Interfaces.IServices;
 using StudentCrudApp.Models;
+using StudentCrudApp.Utils;
 
 namespace StudentCrudApp.Services
 {
@@ -18,54 +19,66 @@ namespace StudentCrudApp.Services
             _mapper = mapper;
         }
 
-        public async Task<List<Address>> GetAllAsync()
+        public async Task<Respuesta<List<Address>>> GetAllAsync()
         {
-            return await _context.Addresses.ToListAsync();
+            List<Address> addressesList = await _context.Addresses.ToListAsync();
+
+            if (addressesList.Count == 0) return RespuestaFactory.Fail<List<Address>>("No se han registrado direcciones", 404);
+
+            return RespuestaFactory.Ok("Direcciones consultadas con exito", addressesList);
+
         }
 
-        public async Task<Address?> GetByIdAsync(int id)
+        public async Task<Respuesta<Address>> GetByIdAsync(int id)
         {
-            return await _context.Addresses.FirstOrDefaultAsync(a => a.address_id == id);
+            var address = await _context.Addresses.FirstOrDefaultAsync(a => a.address_id == id);
+
+            if (address == null) return RespuestaFactory.FailIdNotFound<Address>(id, "direccion");
+
+            return RespuestaFactory.Ok("Direccion consultada con exito", address);
         }
 
-        public async Task<bool> AddAsync(CreateAddressDTO createAddress)
+        public async Task<Respuesta<Address>> AddAsync(CreateAddressDTO createAddress)
         {
             bool existsStudentId = await ExistsStudentIdAsync(createAddress.student_id);
-            if (!existsStudentId) return false;
+            if (!existsStudentId) return RespuestaFactory.FailStudentNotFound<Address>(createAddress.student_id);
 
             var address = _mapper.Map<Address>(createAddress);
             await _context.Addresses.AddAsync(address);
 
             int filasAfectadas = await _context.SaveChangesAsync();
-            return filasAfectadas > 0;
+            if (filasAfectadas == 0) return RespuestaFactory.FailAction<Address>("crear", "direccion");
+
+            return RespuestaFactory.Ok("Direccion creada exitosamente", address);   
         }
 
-        public async Task<bool> UpdateAsync(int id, UpdateAddressDTO updateAddress)
+        public async Task<Respuesta<Address>> UpdateAsync(int id, UpdateAddressDTO updateAddress)
         {
-            bool existAddressId = await ExistsByIdAsync(id);
-            if (!existAddressId) return false;
-
             var address = await _context.Addresses.FindAsync(id);
 
-            if (address == null) return false;
+            if (address == null) return RespuestaFactory.FailIdNotFound<Address>(id, "direccion");
 
             _mapper.Map(updateAddress, address);
 
             int filasAfectadas = await _context.SaveChangesAsync();
 
-            return filasAfectadas > 0;
+            if (filasAfectadas == 0) return RespuestaFactory.FailAction<Address>("actualizar", "direccion");
+
+            return RespuestaFactory.Ok("Direccion actualizada con exito", address);
         }
 
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<Respuesta<bool>> DeleteByIdAsync(int id)
         {
-            var address = await GetByIdAsync(id);
-            if (address == null) return false;
+            var address = await _context.Addresses.FindAsync(id);
+            if (address == null) return RespuestaFactory.FailIdNotFound<bool>(id, "direccion");
 
             _context.Addresses.Remove(address);
 
             int filasAfectadas = await _context.SaveChangesAsync();
 
-            return filasAfectadas > 0;
+            if (filasAfectadas == 0) return RespuestaFactory.FailAction<bool>("borrar", "direccion");
+
+            return RespuestaFactory.Ok("Direccion eliminada con exito", true);
         }
 
         public async Task<bool> ExistsByIdAsync(int id)

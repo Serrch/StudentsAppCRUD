@@ -5,8 +5,8 @@ namespace StudentCrudApp.Interfaces.IServices
 {
     public interface IAddressService : IRepository<Address>
     {
-        Task<bool> AddAsync(CreateAddressDTO entity);
-        Task<bool> UpdateAsync(int id, UpdateAddressDTO entity);
+        Task<Respuesta<Address>> AddAsync(CreateAddressDTO entity);
+        Task<Respuesta<Address>> UpdateAsync(int id, UpdateAddressDTO entity);
         Task<bool> ExistsStudentIdAsync(int id);
     }
 }

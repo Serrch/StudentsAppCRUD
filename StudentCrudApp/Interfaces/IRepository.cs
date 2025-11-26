@@ -1,12 +1,14 @@
-﻿namespace StudentCrudApp.Interfaces
+﻿using StudentCrudApp.Models;
+
+namespace StudentCrudApp.Interfaces
 {
     public interface IRepository<T>
     {
-        Task <List<T>> GetAllAsync();
+        Task <Respuesta<List<T>>> GetAllAsync();
 
-        Task<T> GetByIdAsync(int id);
+        Task<Respuesta<T>> GetByIdAsync(int id);
         
-        Task<bool> DeleteAsync(int id);
+        Task<Respuesta<bool>> DeleteByIdAsync(int id);
         Task<bool> ExistsByIdAsync(int id);
     }
 }

@@ -35,5 +35,31 @@ namespace StudentCrudApp.Utils
             Status = status,
             Contenido = null
         };
+
+        public static Respuesta<T> FailAction<T>(string action, string fieldName) => new()
+        {
+            Titulo = "Error",
+            Mensaje = $"Ocurrio un error al {action} el {fieldName}",
+            Status = 400,
+            Contenido = default
+        };
+
+        public static Respuesta<T> FailStudentNotFound<T>(int id) => new()
+        {
+            Titulo = "Error",
+            Mensaje = $"No se encontro al estudiante con la ID: {id}",
+            Status = 404,
+            Contenido = default
+        };
+
+        public static Respuesta<T> FailIdNotFound<T>(int id, string fieldName) => new()
+        {
+            Titulo = "Error",
+            Mensaje = $"No se encontro el {fieldName} con la ID: {id}",
+            Status = 404,
+            Contenido = default
+        };
+
     }
+
 }

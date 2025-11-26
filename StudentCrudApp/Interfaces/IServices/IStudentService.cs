@@ -5,7 +5,7 @@ namespace StudentCrudApp.Interfaces.IServices
 {
     public interface IStudentService : IRepository<Student>
     {
-        Task<bool> AddAsync(CreateStudentDTO entity);
-        Task<bool> UpdateAsync(int id, CreateStudentDTO entity);
+        Task<Respuesta<Student>> AddAsync(CreateStudentDTO entity);
+        Task<Respuesta<Student>> UpdateAsync(int id, CreateStudentDTO entity);
     }
 }
