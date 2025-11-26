@@ -23,9 +23,7 @@ namespace StudentCrudApp.Controllers
         {
             Respuesta<List<Phone>> response = await _phoneService.GetAllAsync();
 
-            if (response.Status != 200) return NotFound(response);
-
-            return Ok(response);
+            return StatusCode(response.Status, response);
         }
 
         [HttpGet("{id}")]
@@ -33,9 +31,7 @@ namespace StudentCrudApp.Controllers
         {
             Respuesta<Phone> response = await _phoneService.GetByIdAsync(id);
 
-            if (response.Contenido != null) return NotFound(response);
-
-            return Ok(response);
+            return StatusCode(response.Status, response);
         }
 
         [HttpPost]
@@ -43,9 +39,7 @@ namespace StudentCrudApp.Controllers
         {
             Respuesta<Phone> response = await _phoneService.AddAsync(createPhone);
 
-            if (response.Status != 200) return BadRequest(response);
-
-            return Ok(response);
+            return StatusCode(response.Status, response);
         }
 
         [HttpPut("{id}")]
@@ -53,9 +47,7 @@ namespace StudentCrudApp.Controllers
         {
             Respuesta<Phone> response = await _phoneService.UpdateAsync(id, updatePhone);
 
-            if (response.Status != 200) return BadRequest(response);
-
-            return Ok(response);
+            return StatusCode(response.Status, response);
         }
 
         [HttpDelete("{id}")]
@@ -63,9 +55,7 @@ namespace StudentCrudApp.Controllers
         {
             Respuesta<bool> response = await _phoneService.DeleteByIdAsync(id);
 
-            if (response.Status != 200) return BadRequest(response);
-
-            return Ok(response);
+            return StatusCode(response.Status, response);
         }
     }
 }

@@ -24,9 +24,7 @@ namespace StudentCrudApp.Controllers
         {
             Respuesta<List<Student>> response = await _studentService.GetAllAsync();
 
-            if (response.Status != 200) return NotFound(response);
-
-            return Ok(response);
+            return StatusCode(response.Status, response);
         }
 
         [HttpGet("{id}")]
@@ -35,9 +33,7 @@ namespace StudentCrudApp.Controllers
 
             Respuesta<Student> response = await _studentService.GetByIdAsync(id);
 
-            if (response.Contenido == null) return NotFound(response);
-
-            return Ok(response);
+            return StatusCode(response.Status, response);
         }
 
 
@@ -45,10 +41,8 @@ namespace StudentCrudApp.Controllers
         public async Task<IActionResult> CreateStudentAsync([FromBody] CreateStudentDTO createStudent)
         {
             Respuesta<Student> response = await _studentService.AddAsync(createStudent);
-            
-            if (response.Status != 200) return BadRequest(response);
-            
-            return Ok(response);
+
+            return StatusCode(response.Status, response);
         }
 
         [HttpPut("{id}")]
@@ -56,9 +50,7 @@ namespace StudentCrudApp.Controllers
         {
             Respuesta<Student> response = await _studentService.UpdateAsync(id, updateStudent);
 
-            if (response.Status != 200) return BadRequest(response);
-
-            return Ok(response);
+            return StatusCode(response.Status, response);
         }
 
         [HttpDelete("{id}")]
@@ -66,9 +58,7 @@ namespace StudentCrudApp.Controllers
         {
             Respuesta<bool> response = await _studentService.DeleteByIdAsync(id);
 
-            if (response.Status != 200) return BadRequest(response);
-
-            return Ok(response);
+            return StatusCode(response.Status, response);
         }
     }
 }

@@ -30,9 +30,9 @@ namespace StudentCrudApp.Services
 
         public async Task<Respuesta<Phone>> GetByIdAsync(int id)
         {
-            var phone = await _context.Phones.FirstOrDefaultAsync(p => p.phone_id == id);
+            Phone? phone = await _context.Phones.FirstOrDefaultAsync(p => p.phone_id == id);
 
-            if (phone == null) return RespuestaFactory.Fail<Phone>($"No se encontro el telefono con la ID {id}", 404);
+            if (phone == null) return RespuestaFactory.FailIdNotFound<Phone>(id, "telefono");
 
             return RespuestaFactory.Ok("Telefono consultado con exito", phone);
         }
@@ -40,23 +40,22 @@ namespace StudentCrudApp.Services
         public async Task<Respuesta<Phone>> AddAsync(CreatePhoneDTO createPhone)
         {
             bool existsStudentId = await ExistsStudentIdAsync(createPhone.student_id);
-            if (!existsStudentId) return RespuestaFactory.Fail<Phone>($"El ID: {createPhone.student_id} no corresponde a algun estudiante", 404);
+            if (!existsStudentId) return RespuestaFactory.FailStudentNotFound<Phone>(createPhone.student_id);
 
             var phone = _mapper.Map<Phone>(createPhone);
             await _context.Phones.AddAsync(phone);
 
             int filasAfectadas = await _context.SaveChangesAsync();
-            if (filasAfectadas == 0) return RespuestaFactory.Fail<Phone>("Ocurrio un error al crear el telefono", 400);
+            if (filasAfectadas == 0) return RespuestaFactory.FailAction<Phone>("crear", "telefono");
 
             return RespuestaFactory.Ok("Telefono creado exitosamente", phone);
-
         }
 
         public async Task<Respuesta<Phone>> UpdateAsync(int id, UpdatePhoneDTO updatePhone)
         {
-            var phone = await _context.Phones.FindAsync(id);
+            Phone? phone = await _context.Phones.FindAsync(id);
 
-            if (phone == null) return RespuestaFactory.Fail<Phone>($"La ID: {id} no corresponde a algun telefono", 404);
+            if (phone == null) return RespuestaFactory.FailIdNotFound<Phone>(id, "telefono");
 
             _mapper.Map(updatePhone, phone);
 
@@ -64,24 +63,24 @@ namespace StudentCrudApp.Services
 
             int filasAfectadas = await _context.SaveChangesAsync();
 
-            if (filasAfectadas == 0) return RespuestaFactory.Fail<Phone>("Ocurrio un error al actualizar el telefono", 400);
+            if (filasAfectadas == 0) return RespuestaFactory.FailAction<Phone>("actualizar", "telefono");
 
             return RespuestaFactory.Ok("Telefono actualizado con exito", phone);
         }
 
         public async Task<Respuesta<bool>> DeleteByIdAsync(int id)
         {
-            var phone = await _context.Phones.FindAsync(id);
+            Phone? phone = await _context.Phones.FindAsync(id);
 
             if (phone == null)
-                return RespuestaFactory.Fail<bool>($"La ID: {id} no corresponde a algun telefono", 404);
+                return RespuestaFactory.FailIdNotFound<bool>(id, "telefono");
 
             _context.Phones.Remove(phone);
 
             int filasAfectadas = await _context.SaveChangesAsync();
 
             if (filasAfectadas == 0)
-                return RespuestaFactory.Fail<bool>("Ocurrió un error al eliminar el telefono", 400);
+                return RespuestaFactory.FailAction<bool>("borrar","telefono");
 
             return RespuestaFactory.Ok("Telefono eliminado con exito", true);
         }

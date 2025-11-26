@@ -76,9 +76,7 @@ namespace StudentCrudApp.Controllers
         {
             Respuesta<List<User>> response = await _userService.GetAllAsync();
 
-            if (response.Status != 200) return NotFound(response);
-
-            return Ok(RespuestaFactory.Ok("Usuarios consultados exitosamente", response));
+            return StatusCode(response.Status, response);
         }
 
 
@@ -88,9 +86,7 @@ namespace StudentCrudApp.Controllers
         {
             Respuesta<User> response = await _userService.GetByIdAsync(id);
 
-            if (response.Contenido == null) return NotFound(response);
-
-            return Ok(response);
+            return StatusCode(response.Status, response);
         }
 
 
@@ -143,9 +139,7 @@ namespace StudentCrudApp.Controllers
         {
             Respuesta<bool> response = await _userService.DeleteByIdAsync(id);
 
-            if (response.Status != 200) return BadRequest(response);
-
-            return Ok(response);
+            return StatusCode(response.Status, response);
         }
 
 

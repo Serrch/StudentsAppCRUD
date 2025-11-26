@@ -24,9 +24,7 @@ namespace StudentCrudApp.Controllers
         {
             Respuesta<List<Address>> response = await _addressService.GetAllAsync();
 
-            if (response.Status != 200) return NotFound(response);
-
-            return Ok(response);
+            return StatusCode(response.Status, response);
         }
 
         [HttpGet("{id}")]
@@ -34,9 +32,7 @@ namespace StudentCrudApp.Controllers
         {
             Respuesta<Address> response = await _addressService.GetByIdAsync(id);
 
-            if (response.Contenido == null) return NotFound(response);
-
-            return Ok(response);
+            return StatusCode(response.Status, response);
         }
 
         [HttpPost]
@@ -44,9 +40,7 @@ namespace StudentCrudApp.Controllers
         {
             Respuesta<Address> response = await _addressService.AddAsync(createAddress);
 
-            if (response.Status != 200) return BadRequest(response);
-
-            return Ok(response);
+            return StatusCode(response.Status, response);
         }
 
         [HttpPut("{id}")]
@@ -54,9 +48,7 @@ namespace StudentCrudApp.Controllers
         {
             Respuesta<Address> response = await _addressService.UpdateAsync(id, updateAddress);
 
-            if (response.Status != 200) return BadRequest(response);
-
-            return Ok(response);
+            return StatusCode(response.Status, response);
         }
 
         [HttpDelete("{id}")]
@@ -64,9 +56,7 @@ namespace StudentCrudApp.Controllers
         {
             Respuesta<bool> response = await _addressService.DeleteByIdAsync(id);
 
-            if (response.Status != 200) return BadRequest(response);
-
-            return Ok(response);
+            return StatusCode(response.Status, response);
         }
 
     }

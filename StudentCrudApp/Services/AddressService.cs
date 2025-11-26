@@ -33,7 +33,7 @@ namespace StudentCrudApp.Services
         {
             var address = await _context.Addresses.FirstOrDefaultAsync(a => a.address_id == id);
 
-            if (address == null) return RespuestaFactory.Fail<Address>($"No se encontro la direccion con la ID: {id}", 404);
+            if (address == null) return RespuestaFactory.FailIdNotFound<Address>(id, "direccion");
 
             return RespuestaFactory.Ok("Direccion consultada con exito", address);
         }
@@ -41,13 +41,13 @@ namespace StudentCrudApp.Services
         public async Task<Respuesta<Address>> AddAsync(CreateAddressDTO createAddress)
         {
             bool existsStudentId = await ExistsStudentIdAsync(createAddress.student_id);
-            if (!existsStudentId) return RespuestaFactory.Fail<Address>($"El ID: {createAddress.student_id} no corresponde a algun estudiante", 404);
+            if (!existsStudentId) return RespuestaFactory.FailStudentNotFound<Address>(createAddress.student_id);
 
             var address = _mapper.Map<Address>(createAddress);
             await _context.Addresses.AddAsync(address);
 
             int filasAfectadas = await _context.SaveChangesAsync();
-            if (filasAfectadas == 0) return RespuestaFactory.Fail<Address>("Ocurrio un error al crear la direccion", filasAfectadas);
+            if (filasAfectadas == 0) return RespuestaFactory.FailAction<Address>("crear", "direccion");
 
             return RespuestaFactory.Ok("Direccion creada exitosamente", address);   
         }
@@ -56,13 +56,13 @@ namespace StudentCrudApp.Services
         {
             var address = await _context.Addresses.FindAsync(id);
 
-            if (address == null) return RespuestaFactory.Fail<Address>($"La ID: {id} no corresponde a alguna direccion", 404);
+            if (address == null) return RespuestaFactory.FailIdNotFound<Address>(id, "direccion");
 
             _mapper.Map(updateAddress, address);
 
             int filasAfectadas = await _context.SaveChangesAsync();
 
-            if (filasAfectadas == 0) return RespuestaFactory.Fail<Address>("Ocurrio un error al crear la direccion", 400);
+            if (filasAfectadas == 0) return RespuestaFactory.FailAction<Address>("actualizar", "direccion");
 
             return RespuestaFactory.Ok("Direccion actualizada con exito", address);
         }
@@ -70,13 +70,13 @@ namespace StudentCrudApp.Services
         public async Task<Respuesta<bool>> DeleteByIdAsync(int id)
         {
             var address = await _context.Addresses.FindAsync(id);
-            if (address == null) return RespuestaFactory.Fail<bool>($"La ID: {id} no corresponde a alguna direccion", 404);
+            if (address == null) return RespuestaFactory.FailIdNotFound<bool>(id, "direccion");
 
             _context.Addresses.Remove(address);
 
             int filasAfectadas = await _context.SaveChangesAsync();
 
-            if (filasAfectadas == 0) return RespuestaFactory.Fail<bool>("Ocurrió un error al eliminar la direccion", 400);
+            if (filasAfectadas == 0) return RespuestaFactory.FailAction<bool>("borrar", "direccion");
 
             return RespuestaFactory.Ok("Direccion eliminada con exito", true);
         }

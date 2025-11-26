@@ -86,13 +86,13 @@ namespace StudentCrudApp.Services
         public async Task<Respuesta<bool>> DeleteByIdAsync(int id)
         {
             var user = await _context.Users.FindAsync(id);
-            if (user == null) return RespuestaFactory.Fail<bool>($"La ID: {id} no corresponde a algun usuario", 404);
+            if (user == null) return RespuestaFactory.FailIdNotFound<bool>(id,"usuario");
 
             _context.Users.Remove(user);
 
             int filasAfectadas = await _context.SaveChangesAsync();
 
-            if (filasAfectadas == 0) return RespuestaFactory.Fail<bool>("Ocurrio un error al intentar borrar al usuario", 400);
+            if (filasAfectadas == 0) return RespuestaFactory.FailAction<bool>("borrar","usuario");
 
             return RespuestaFactory.Ok("Usuario borrado con exito", true);
         }

@@ -31,9 +31,9 @@ namespace StudentCrudApp.Services
 
         public async Task<Respuesta<Email>> GetByIdAsync(int id)
         {
-            var email = await _context.Emails.FirstOrDefaultAsync(e => e.email_id == id);
+            Email? email = await _context.Emails.FirstOrDefaultAsync(e => e.email_id == id);
 
-            if (email == null) return RespuestaFactory.Fail<Email>($"No se encontro el telefono con la ID {id}", 404);
+            if (email == null) return RespuestaFactory.FailIdNotFound<Email>(id, "email");
 
             return RespuestaFactory.Ok("Email consultado con exito", email);
         }
@@ -41,22 +41,22 @@ namespace StudentCrudApp.Services
         public async Task<Respuesta<Email>> AddAsync(CreateEmailDTO createEmail)
         {
             bool existsStudentId = await ExistsStudentIdAsync(createEmail.student_id);
-            if (!existsStudentId) return RespuestaFactory.Fail<Email>($"El ID: {createEmail.student_id} no corresponde a algun estudiante", 404);
+            if (!existsStudentId) return RespuestaFactory.FailStudentNotFound<Email>(createEmail.student_id);
 
             var email = _mapper.Map<Email>(createEmail);
             await _context.Emails.AddAsync(email);
 
             int filasAfectadas = await _context.SaveChangesAsync();
-            if (filasAfectadas == 0) return RespuestaFactory.Fail<Email>("Ocurrio un error al crear el Email", 400);
+            if (filasAfectadas == 0) return RespuestaFactory.FailAction<Email>("crear", "email");
 
             return RespuestaFactory.Ok("Email creado exitosamente", email);
         }
 
         public async Task<Respuesta<Email>> UpdateAsync(int id, UpdateEmailDTO updateEmail)
         {
-            var email = await _context.Emails.FindAsync(id);
+            Email? email = await _context.Emails.FindAsync(id);
 
-            if (email == null) return RespuestaFactory.Fail<Email>($"La ID: {id} no corresponde a algun email", 404);
+            if (email == null) return RespuestaFactory.FailIdNotFound<Email>(id, "email");
 
             _mapper.Map(updateEmail, email);
 
@@ -64,7 +64,7 @@ namespace StudentCrudApp.Services
 
             int filasAfectadas = await _context.SaveChangesAsync();
 
-            if (filasAfectadas == 0) return RespuestaFactory.Fail<Email>("Ocurrio un error al crear el email", 400);
+            if (filasAfectadas == 0) return RespuestaFactory.FailAction<Email>("actualizar", "email");
 
             return RespuestaFactory.Ok("Email actualizado con exito", email);
         }
@@ -72,8 +72,8 @@ namespace StudentCrudApp.Services
 
         public async Task<Respuesta<bool>> DeleteByIdAsync(int id)
         {
-            var email = await _context.Emails.FindAsync(id);
-            if(email == null) return RespuestaFactory.Fail<bool>($"La ID: {id} no corresponde a algun Email",404);
+            Email? email = await _context.Emails.FindAsync(id);
+            if (email == null) return RespuestaFactory.FailIdNotFound<bool>(id, "email");
 
             _context.Emails.Remove(email);
 
